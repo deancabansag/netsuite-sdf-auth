@@ -1,4 +1,4 @@
-# netsuite-sdf-auth
+# NetSuite SuiteCloud M2M Authorization Helper
 
 Sets up machine-to-machine (OAuth 2.0 client credentials) authentication for the
 NetSuite SuiteCloud CLI, so SDF commands run without a browser login.
