@@ -14,8 +14,8 @@ brew install node@24 openjdk@21 openssl@3
 grep -q 'brew --prefix node@24' ~/.zshrc 2>/dev/null || echo 'export PATH="$(brew --prefix node@24)/bin:$(brew --prefix openjdk@21)/bin:$(brew --prefix openssl@3)/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 npm install -g --allow-scripts=@oracle/suitecloud-cli @oracle/suitecloud-cli
-git clone https://github.com/deancabansag/netsuite-sdf-auth ~/netsuite-sdf-auth
-~/netsuite-sdf-auth/netsuite-sdf-auth.sh check
+git clone https://github.com/deancabansag/netsuite-suitecloud-m2m-auth ~/netsuite-suitecloud-m2m-auth
+~/netsuite-suitecloud-m2m-auth/netsuite-suitecloud-m2m-auth.sh check
 ```
 Installing the CLI accepts the [Oracle Free Use Terms](https://www.oracle.com/downloads/licenses/oracle-free-license.html). Oracle lists Oracle JDK as the supported Java; these steps use OpenJDK builds.
 
@@ -29,24 +29,24 @@ winget install EclipseAdoptium.Temurin.21.JDK
 Close and reopen PowerShell. If Windows later says running scripts is disabled when you type `npm` or `suitecloud`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 ```powershell
 npm install -g --allow-scripts=@oracle/suitecloud-cli @oracle/suitecloud-cli
-git clone https://github.com/deancabansag/netsuite-sdf-auth $HOME\netsuite-sdf-auth
-powershell -ExecutionPolicy Bypass -File $HOME\netsuite-sdf-auth\netsuite-sdf-auth.ps1 check
+git clone https://github.com/deancabansag/netsuite-suitecloud-m2m-auth $HOME\netsuite-suitecloud-m2m-auth
+powershell -ExecutionPolicy Bypass -File $HOME\netsuite-suitecloud-m2m-auth\netsuite-suitecloud-m2m-auth.ps1 check
 ```
 
 ## Part B: once per company
 
 ### B1. Mac: make the key and a project
 ```bash
-~/netsuite-sdf-auth/netsuite-sdf-auth.sh keygen --name acme
+~/netsuite-suitecloud-m2m-auth/netsuite-suitecloud-m2m-auth.sh keygen --name acme
 mkdir -p ~/netsuite-projects && cd ~/netsuite-projects
 suitecloud project:create --type ACCOUNTCUSTOMIZATION --projectname acme-auth
 ```
-The key and certificate are in `~/.netsuite-sdf-auth/acme/`. **Manual:** save `private.pem` in your password manager.
+The key and certificate are in `~/.netsuite-suitecloud-m2m-auth/acme/`. **Manual:** save `private.pem` in your password manager.
 
 ### B2. NetSuite, in each of SB1 to SB4 (manual)
 1. Setup > Integration > OAuth 2.0 Client Credentials (M2M) Setup > Create New.
 2. Pick your user, your role, and the application "SuiteCloud Development Integration".
-3. Upload `~/.netsuite-sdf-auth/acme/public.pem` and copy the Certificate ID.
+3. Upload `~/.netsuite-suitecloud-m2m-auth/acme/public.pem` and copy the Certificate ID.
 
 ## Part C: Mac logins
 
@@ -55,15 +55,15 @@ Run once per sandbox, changing `N` and `CERT`:
 N=1
 CERT=paste_certificate_id_here
 cd ~/netsuite-projects/acme-auth
-~/netsuite-sdf-auth/netsuite-sdf-auth.sh setup --name acme --authid acme-sb$N --account 1234567_SB$N --certificateid $CERT
+~/netsuite-suitecloud-m2m-auth/netsuite-suitecloud-m2m-auth.sh setup --name acme --authid acme-sb$N --account 1234567_SB$N --certificateid $CERT
 ```
 The first run creates a passkey and keeps it in the Keychain.
 
 Day to day, from the project folder:
 ```bash
-~/netsuite-sdf-auth/netsuite-sdf-auth.sh run account:manageauth --list
-~/netsuite-sdf-auth/netsuite-sdf-auth.sh run account:setup:ci --select acme-sb2
-~/netsuite-sdf-auth/netsuite-sdf-auth.sh run project:validate --server
+~/netsuite-suitecloud-m2m-auth/netsuite-suitecloud-m2m-auth.sh run account:manageauth --list
+~/netsuite-suitecloud-m2m-auth/netsuite-suitecloud-m2m-auth.sh run account:setup:ci --select acme-sb2
+~/netsuite-suitecloud-m2m-auth/netsuite-suitecloud-m2m-auth.sh run project:validate --server
 ```
 
 ## Part D: cloud environment (Linux)
@@ -76,7 +76,7 @@ In the environment's settings (**manual**):
 
 `SUITECLOUD_CI_PASSKEY`:
 ```bash
-security find-generic-password -s netsuite-sdf-auth -w | tr -d '\n' | pbcopy
+security find-generic-password -s netsuite-suitecloud-m2m-auth -w | tr -d '\n' | pbcopy
 ```
 `SUITECLOUD_CI_P12_B64`:
 ```bash
@@ -117,10 +117,10 @@ Going to `globex` again, swap the two names and set `SUITECLOUD_CI_PASSKEY` to i
 
 ## Part E: Windows
 
-**Manual:** copy `private.pem` to `%USERPROFILE%\.netsuite-sdf-auth\acme\` through your password manager or an RDP drive. Not by email, chat or git. Create the folder first with `mkdir $HOME\.netsuite-sdf-auth\acme`.
+**Manual:** copy `private.pem` to `%USERPROFILE%\.netsuite-suitecloud-m2m-auth\acme\` through your password manager or an RDP drive. Not by email, chat or git. Create the folder first with `mkdir $HOME\.netsuite-suitecloud-m2m-auth\acme`.
 
 ```powershell
-$tool = "$HOME\netsuite-sdf-auth\netsuite-sdf-auth.ps1"
+$tool = "$HOME\netsuite-suitecloud-m2m-auth\netsuite-suitecloud-m2m-auth.ps1"
 mkdir $HOME\netsuite-projects -Force; cd $HOME\netsuite-projects
 suitecloud project:create --type ACCOUNTCUSTOMIZATION --projectname acme-auth
 cd acme-auth
@@ -134,9 +134,9 @@ Repeat the last three lines for each sandbox. Then delete the copied `private.pe
 
 A production login can change live data. Use a separate key, keep it on the Mac, and keep its login file apart from the sandbox one (see [More than one company](#more-than-one-company), treating `acmeprod` as another company).
 ```bash
-~/netsuite-sdf-auth/netsuite-sdf-auth.sh keygen --name acmeprod
+~/netsuite-suitecloud-m2m-auth/netsuite-suitecloud-m2m-auth.sh keygen --name acmeprod
 cd ~/netsuite-projects/acme-auth
-~/netsuite-sdf-auth/netsuite-sdf-auth.sh setup --name acmeprod --authid acme-prod --account 1234567 --certificateid paste_certificate_id_here
+~/netsuite-suitecloud-m2m-auth/netsuite-suitecloud-m2m-auth.sh setup --name acmeprod --authid acme-prod --account 1234567 --certificateid paste_certificate_id_here
 ```
 
 ## Later

@@ -10,8 +10,8 @@ This repo sets up and uses certificate (machine-to-machine) login for the NetSui
 
 | Where | Script |
 |---|---|
-| macOS, Linux | `./netsuite-sdf-auth.sh <command>` |
-| Windows | `powershell -ExecutionPolicy Bypass -File .\netsuite-sdf-auth.ps1 <command>` |
+| macOS, Linux | `./netsuite-suitecloud-m2m-auth.sh <command>` |
+| Windows | `powershell -ExecutionPolicy Bypass -File .\netsuite-suitecloud-m2m-auth.ps1 <command>` |
 
 The commands are `check`, `keygen`, `setup` and `run`. Use `run` for every SuiteCloud command, for example `run account:manageauth --list`. On Linux there is no Keychain, so `SUITECLOUD_CI_PASSKEY` must already be set.
 
