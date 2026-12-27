@@ -1,10 +1,10 @@
-# NetSuite SDF machine-to-machine (OAuth 2.0 client credentials) helper for Windows.
+# NetSuite SuiteCloud M2M Authorization Helper (OAuth 2.0 client credentials) for Windows.
 # Works in Windows PowerShell 5.1 and PowerShell 7. No param() block on purpose:
 # options are passed through as typed, so they match the macOS script.
 
 $ErrorActionPreference = 'Stop'
 
-$HomeDir = if ($env:NETSUITE_SDF_AUTH_HOME) { $env:NETSUITE_SDF_AUTH_HOME } else { Join-Path $HOME '.netsuite-sdf-auth' }
+$HomeDir = if ($env:NETSUITE_SUITECLOUD_M2M_AUTH_HOME) { $env:NETSUITE_SUITECLOUD_M2M_AUTH_HOME } else { Join-Path $HOME '.netsuite-suitecloud-m2m-auth' }
 $PasskeyFile = Join-Path $HomeDir 'passkey.dpapi'
 
 function Fail([string]$Message) {
@@ -14,7 +14,7 @@ function Fail([string]$Message) {
 
 function Show-Usage {
     @'
-Usage: netsuite-sdf-auth.ps1 <command> [options]
+Usage: netsuite-suitecloud-m2m-auth.ps1 <command> [options]
 
   check                        Show whether the required tools are installed
   keygen  [--name N] [--days D]
@@ -146,7 +146,7 @@ function Invoke-Keygen([string[]]$Tokens) {
     $ErrorActionPreference = 'Continue'
     & $openssl req -new -x509 -newkey rsa:4096 -nodes -sha256 `
         -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:64 `
-        -days $o.days -subj "/CN=netsuite-sdf-$($o.name)" `
+        -days $o.days -subj "/CN=netsuite-m2m-$($o.name)" `
         -keyout $private -out $public
     if ($LASTEXITCODE -ne 0) { Fail 'openssl failed.' }
     @"

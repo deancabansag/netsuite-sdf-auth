@@ -3,8 +3,8 @@
 Sets up machine-to-machine (OAuth 2.0 client credentials) authentication for the
 NetSuite SuiteCloud CLI, so SDF commands run without a browser login.
 
-- macOS: `netsuite-sdf-auth.sh`
-- Windows: `netsuite-sdf-auth.ps1` (Windows PowerShell 5.1 or PowerShell 7)
+- macOS: `netsuite-suitecloud-m2m-auth.sh`
+- Windows: `netsuite-suitecloud-m2m-auth.ps1` (Windows PowerShell 5.1 or PowerShell 7)
 
 Both take the same commands and options.
 
@@ -30,22 +30,22 @@ Try it on a sandbox first.
 macOS:
 
 ```sh
-./netsuite-sdf-auth.sh check
-./netsuite-sdf-auth.sh keygen --name sb1
+./netsuite-suitecloud-m2m-auth.sh check
+./netsuite-suitecloud-m2m-auth.sh keygen --name sb1
 # upload public.pem in NetSuite (the command prints where), copy the Certificate ID
 cd /path/to/your/sdf-project
-/path/to/netsuite-sdf-auth.sh setup --name sb1 --authid my-sb1 --account 1234567_SB1 --certificateid <id>
-/path/to/netsuite-sdf-auth.sh run project:validate --server
+/path/to/netsuite-suitecloud-m2m-auth.sh setup --name sb1 --authid my-sb1 --account 1234567_SB1 --certificateid <id>
+/path/to/netsuite-suitecloud-m2m-auth.sh run project:validate --server
 ```
 
 Windows:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\netsuite-sdf-auth.ps1 check
-powershell -ExecutionPolicy Bypass -File .\netsuite-sdf-auth.ps1 keygen --name sb1
+powershell -ExecutionPolicy Bypass -File .\netsuite-suitecloud-m2m-auth.ps1 check
+powershell -ExecutionPolicy Bypass -File .\netsuite-suitecloud-m2m-auth.ps1 keygen --name sb1
 cd C:\path\to\your\sdf-project
-powershell -ExecutionPolicy Bypass -File C:\tools\netsuite-sdf-auth.ps1 setup --name sb1 --authid my-sb1 --account 1234567_SB1 --certificateid <id>
-powershell -ExecutionPolicy Bypass -File C:\tools\netsuite-sdf-auth.ps1 run project:validate --server
+powershell -ExecutionPolicy Bypass -File C:\tools\netsuite-suitecloud-m2m-auth.ps1 setup --name sb1 --authid my-sb1 --account 1234567_SB1 --certificateid <id>
+powershell -ExecutionPolicy Bypass -File C:\tools\netsuite-suitecloud-m2m-auth.ps1 run project:validate --server
 ```
 
 `setup` must run against an SDF project (the current folder, or `--project DIR`),
@@ -55,8 +55,8 @@ because the CLI requires one. It also makes the new auth ID that project's defau
 
 | What | macOS | Windows |
 | --- | --- | --- |
-| Private key | `~/.netsuite-sdf-auth/<name>/private.pem` | `%USERPROFILE%\.netsuite-sdf-auth\<name>\private.pem` |
-| Passkey | Keychain item `netsuite-sdf-auth` | `.netsuite-sdf-auth\passkey.dpapi` (DPAPI) |
+| Private key | `~/.netsuite-suitecloud-m2m-auth/<name>/private.pem` | `%USERPROFILE%\.netsuite-suitecloud-m2m-auth\<name>\private.pem` |
+| Passkey | Keychain item `netsuite-suitecloud-m2m-auth` | `.netsuite-suitecloud-m2m-auth\passkey.dpapi` (DPAPI) |
 
 - The private key is not encrypted. It is protected by file permissions only, so never commit or share it.
 - The passkey encrypts the CLI's credentials file. If you change or lose it,

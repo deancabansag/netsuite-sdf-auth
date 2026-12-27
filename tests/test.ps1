@@ -1,7 +1,7 @@
 # Runs the Windows script against a stand-in suitecloud command.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$script = Join-Path $root 'netsuite-sdf-auth.ps1'
+$script = Join-Path $root 'netsuite-suitecloud-m2m-auth.ps1'
 $shell = (Get-Process -Id $PID).Path
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid())
 $bin = Join-Path $tmp 'bin'; $project = Join-Path $tmp 'project'
@@ -17,7 +17,7 @@ else {
     chmod +x (Join-Path $bin 'suitecloud')
 }
 $env:PATH = $bin + [IO.Path]::PathSeparator + $env:PATH
-$env:NETSUITE_SDF_AUTH_HOME = Join-Path $tmp 'home dir'
+$env:NETSUITE_SUITECLOUD_M2M_AUTH_HOME = Join-Path $tmp 'home dir'
 $env:SUITECLOUD_CI_PASSKEY = $null
 $env:SUITECLOUD_CI = $null
 $env:SUITECLOUD_FALLBACK_PASSKEY = $null

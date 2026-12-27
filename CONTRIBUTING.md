@@ -9,7 +9,7 @@ Don't put private keys, passkeys, `.p12` files, real account IDs, certificate ID
 ## Making a change
 
 - The two scripts share the same commands and options. Make the same change in both.
-- Keep `netsuite-sdf-auth.sh` compatible with bash 3.2 and `netsuite-sdf-auth.ps1` with Windows PowerShell 5.1.
+- Keep `netsuite-suitecloud-m2m-auth.sh` compatible with bash 3.2 and `netsuite-suitecloud-m2m-auth.ps1` with Windows PowerShell 5.1.
 - Run the tests. They use a stand-in `suitecloud`, so no NetSuite account is needed.
 
 ```sh

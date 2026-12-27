@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# NetSuite SDF machine-to-machine (OAuth 2.0 client credentials) helper for macOS.
+# NetSuite SuiteCloud M2M Authorization Helper (OAuth 2.0 client credentials) for macOS.
 # Keep this compatible with bash 3.2, the version macOS ships.
 set -euo pipefail
 
-HOME_DIR="${NETSUITE_SDF_AUTH_HOME:-$HOME/.netsuite-sdf-auth}"
-SERVICE="netsuite-sdf-auth"
+HOME_DIR="${NETSUITE_SUITECLOUD_M2M_AUTH_HOME:-$HOME/.netsuite-suitecloud-m2m-auth}"
+SERVICE="netsuite-suitecloud-m2m-auth"
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<'USAGE'
-Usage: netsuite-sdf-auth.sh <command> [options]
+Usage: netsuite-suitecloud-m2m-auth.sh <command> [options]
 
   check                        Show whether the required tools are installed
   keygen  [--name N] [--days D]
@@ -96,7 +96,7 @@ cmd_keygen() {
   (umask 077; mkdir -p "$dir")
   (umask 077; openssl req -new -x509 -newkey rsa:4096 -nodes -sha256 \
     -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:64 \
-    -days "$days" -subj "/CN=netsuite-sdf-$name" \
+    -days "$days" -subj "/CN=netsuite-m2m-$name" \
     -keyout "$dir/private.pem" -out "$dir/public.pem")
   chmod 600 "$dir/private.pem"
   cat <<DONE

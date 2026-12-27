@@ -15,10 +15,10 @@ if [ "$1" = -i ]; then read -r line; line="${line##*-w \"}"; printf '%s' "${line
 [ -f "$STORE" ] && cat "$STORE" || exit 44
 STUB
 chmod +x "$tmp/bin/"*
-export PATH="$tmp/bin:$PATH" STORE="$tmp/store" NETSUITE_SDF_AUTH_HOME="$tmp/home dir"
+export PATH="$tmp/bin:$PATH" STORE="$tmp/store" NETSUITE_SUITECLOUD_M2M_AUTH_HOME="$tmp/home dir"
 unset SUITECLOUD_CI_PASSKEY SUITECLOUD_CI || true
 export SUITECLOUD_FALLBACK_PASSKEY=leftover
-s="$root/netsuite-sdf-auth.sh"
+s="$root/netsuite-suitecloud-m2m-auth.sh"
 fail() { echo "FAIL: $*"; exit 1; }
 has() { case "$1" in *"$2"*) ;; *) fail "expected '$2' in: $1" ;; esac; }
 
