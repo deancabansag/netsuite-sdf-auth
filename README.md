@@ -8,6 +8,8 @@ NetSuite SuiteCloud CLI, so SDF commands run without a browser login.
 
 Both take the same commands and options.
 
+New to this? Follow the [step-by-step guide](GUIDE.md).
+
 ## Before you start
 
 1. Install Node.js 24 LTS, JDK 17 or 21, and the CLI:
