@@ -45,6 +45,8 @@ try {
     Check ($r.Code -eq 7) 'exit code passthrough' $r
     $env:SUITECLOUD_CI_PASSKEY = 'short'; $r = Run run x; Check ($r.Code -ne 0) 'short passkey' $r
     'All PowerShell tests passed.'
+    # CI exits with $LASTEXITCODE, which the last expected-failure case leaves non-zero.
+    $global:LASTEXITCODE = 0
 }
 finally {
     Remove-Item -Recurse -Force $tmp
