@@ -1,6 +1,6 @@
 # Contributing
 
-Issues and pull requests are welcome.
+Issues are welcome from anyone. Pull requests can only be opened by collaborators, so if you have a change in mind, describe it in an issue first.
 
 ## Never include secrets or company details
 
