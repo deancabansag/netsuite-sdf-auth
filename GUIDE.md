@@ -107,13 +107,13 @@ Before the first `setup` for a second company (here `globex`), set the first com
 mv -n ~/.suitecloud-sdk/credentials_ci.p12 ~/.suitecloud-sdk/credentials_ci.acme.p12
 export SUITECLOUD_CI_PASSKEY="$(openssl rand -hex 32)"   # save it in your password manager
 ```
-To go back to `acme`, save the second company's file first:
+To switch companies, first save the file in use under **its own** company name, then copy the other one in. Going from `globex` back to `acme`:
 ```bash
-mv -n ~/.suitecloud-sdk/credentials_ci.p12 ~/.suitecloud-sdk/credentials_ci.globex.p12
+cp ~/.suitecloud-sdk/credentials_ci.p12 ~/.suitecloud-sdk/credentials_ci.globex.p12
 cp ~/.suitecloud-sdk/credentials_ci.acme.p12 ~/.suitecloud-sdk/credentials_ci.p12
 unset SUITECLOUD_CI_PASSKEY   # acme uses the passkey in the Keychain
 ```
-For `globex` again, copy its `.p12` back the same way and set `SUITECLOUD_CI_PASSKEY` to its saved passkey.
+Going to `globex` again, swap the two names and set `SUITECLOUD_CI_PASSKEY` to its saved passkey.
 
 ## Part E: Windows
 
