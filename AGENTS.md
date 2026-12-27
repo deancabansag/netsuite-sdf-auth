@@ -24,6 +24,7 @@ Stop, give the exact instructions, and wait for them to confirm:
 - Uploading `public.pem` in NetSuite (GUIDE.md B2). They give you back the Certificate ID, which is not a secret.
 - Saving the key or passkey in a password manager.
 - Setting environment variables in a cloud environment's settings.
+- Accepting Oracle's license. Installing the CLI accepts it, so ask before you install or set `SUITECLOUD_CLI_ACCEPT_LICENSE`.
 - Copying `private.pem` to another computer.
 
 ## Secrets

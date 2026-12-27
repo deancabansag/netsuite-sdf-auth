@@ -1,6 +1,8 @@
-# Step by step: certificate login for SB1 to SB4 (Mac, cloud, Windows VM)
+# Step by step: certificate login for your sandboxes (Mac, cloud, Windows)
 
 `acme` and `1234567` are placeholders: use your own short company name and NetSuite account ID. The scripts' commands and options are in the [README](README.md).
+
+The examples use four sandboxes, SB1 to SB4. Use as many as you have. Before you start, check the NetSuite requirements in the [README](README.md#before-you-start). You need [Homebrew](https://brew.sh) on a Mac.
 
 Steps marked **manual** are done in NetSuite, a password manager or a settings page. Everything else is Terminal or PowerShell. These steps have not yet been run on a real Mac, Windows PC or NetSuite account.
 
@@ -15,15 +17,16 @@ npm install -g --allow-scripts=@oracle/suitecloud-cli @oracle/suitecloud-cli
 git clone https://github.com/deancabansag/netsuite-sdf-auth ~/netsuite-sdf-auth
 ~/netsuite-sdf-auth/netsuite-sdf-auth.sh check
 ```
-If you already have the PATH line from an earlier setup, add `$(brew --prefix openssl@3)/bin` to it.
+Installing the CLI accepts the [Oracle Free Use Terms](https://www.oracle.com/downloads/licenses/oracle-free-license.html). Oracle lists Oracle JDK as the supported Java; these steps use OpenJDK builds.
 
-### A2. Windows VM (PowerShell)
-Install Git for Windows (it includes `openssl`), then:
+### A2. Windows (PowerShell)
+Git for Windows includes `openssl`.
 ```powershell
-winget install OpenJS.NodeJS.LTS
+winget install Git.Git
+winget install OpenJS.NodeJS.24
 winget install EclipseAdoptium.Temurin.21.JDK
 ```
-Close and reopen PowerShell, then:
+Close and reopen PowerShell. If Windows later says running scripts is disabled when you type `npm` or `suitecloud`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 ```powershell
 npm install -g --allow-scripts=@oracle/suitecloud-cli @oracle/suitecloud-cli
 git clone https://github.com/deancabansag/netsuite-sdf-auth $HOME\netsuite-sdf-auth
@@ -63,9 +66,13 @@ Day to day, from the project folder:
 ~/netsuite-sdf-auth/netsuite-sdf-auth.sh run project:validate --server
 ```
 
-## Part D: cloud environment
+## Part D: cloud environment (Linux)
 
-In the cloud environment's settings, add two environment variables. Run one line, paste (**manual**), then run the next.
+In the environment's settings (**manual**):
+- Allow network access to `*.netsuite.com`.
+- Make sure Node.js 24 and JDK 17 or 21 are installed.
+- Add `SUITECLOUD_CI` with the value `1`.
+- Add the two secrets below. On the Mac, run one line, paste it into the settings, then run the next.
 
 `SUITECLOUD_CI_PASSKEY`:
 ```bash
@@ -75,18 +82,42 @@ security find-generic-password -s netsuite-sdf-auth -w | tr -d '\n' | pbcopy
 ```bash
 base64 -i ~/.suitecloud-sdk/credentials_ci.p12 | tr -d '\n' | pbcopy
 ```
-The login file holds your private key, so anything that can read the environment can act in NetSuite with that role. The environment needs `*.netsuite.com` allowed, and a setup step that writes `SUITECLOUD_CI_P12_B64` back to `~/.suitecloud-sdk/credentials_ci.p12`. The scripts in this repo don't do that step.
+Add this to the environment's setup script. Setting `SUITECLOUD_CLI_ACCEPT_LICENSE=true` accepts the [Oracle Free Use Terms](https://www.oracle.com/downloads/licenses/oracle-free-license.html).
+```bash
+SUITECLOUD_CLI_ACCEPT_LICENSE=true npm install -g --allow-scripts=@oracle/suitecloud-cli @oracle/suitecloud-cli
+if [ -n "${SUITECLOUD_CI_P12_B64:-}" ]; then
+  (umask 077; mkdir -p ~/.suitecloud-sdk; printf %s "$SUITECLOUD_CI_P12_B64" | base64 -d > ~/.suitecloud-sdk/credentials_ci.p12)
+fi
+```
+If your environment doesn't expose its variables to the setup script, run the `if` block at the start of each session instead.
 
-**More than one company:** the scripts keep every login in that one file, so uploading it sends all of them. Before the first `setup` for another company, set the first company's file aside and give each company its own passkey:
+Then, inside an SDF project in the cloud, pick a login and check it:
+```bash
+suitecloud account:setup:ci --select acme-sb1
+suitecloud account:manageauth --list
+```
+The login file holds your private key, so anyone who can read the environment can act in NetSuite with that role.
+
+### More than one company
+
+The CLI keeps every login in one file, `credentials_ci.p12`, so copying it somewhere sends all of them. Keep one copy per company, each with its own passkey.
+
+Before the first `setup` for a second company (here `globex`), set the first company's file aside:
 ```bash
 mv -n ~/.suitecloud-sdk/credentials_ci.p12 ~/.suitecloud-sdk/credentials_ci.acme.p12
 export SUITECLOUD_CI_PASSKEY="$(openssl rand -hex 32)"   # save it in your password manager
 ```
-To work with a company again, copy its `.p12` back to `credentials_ci.p12` and set `SUITECLOUD_CI_PASSKEY` to its passkey.
+To go back to `acme`, save the second company's file first:
+```bash
+mv -n ~/.suitecloud-sdk/credentials_ci.p12 ~/.suitecloud-sdk/credentials_ci.globex.p12
+cp ~/.suitecloud-sdk/credentials_ci.acme.p12 ~/.suitecloud-sdk/credentials_ci.p12
+unset SUITECLOUD_CI_PASSKEY   # acme uses the passkey in the Keychain
+```
+For `globex` again, copy its `.p12` back the same way and set `SUITECLOUD_CI_PASSKEY` to its saved passkey.
 
-## Part E: Windows VM
+## Part E: Windows
 
-**Manual:** copy `private.pem` to `%USERPROFILE%\.netsuite-sdf-auth\acme\` through your password manager or an RDP drive. Not by email, chat or git.
+**Manual:** copy `private.pem` to `%USERPROFILE%\.netsuite-sdf-auth\acme\` through your password manager or an RDP drive. Not by email, chat or git. Create the folder first with `mkdir $HOME\.netsuite-sdf-auth\acme`.
 
 ```powershell
 $tool = "$HOME\netsuite-sdf-auth\netsuite-sdf-auth.ps1"
@@ -101,7 +132,7 @@ Repeat the last three lines for each sandbox. Then delete the copied `private.pe
 
 ## Production (only if needed)
 
-A production login can change live data. Use a separate key, keep it on the Mac, and keep its login file apart from the sandbox one (see "More than one company", treating `acmeprod` as another company).
+A production login can change live data. Use a separate key, keep it on the Mac, and keep its login file apart from the sandbox one (see [More than one company](#more-than-one-company), treating `acmeprod` as another company).
 ```bash
 ~/netsuite-sdf-auth/netsuite-sdf-auth.sh keygen --name acmeprod
 cd ~/netsuite-projects/acme-auth
