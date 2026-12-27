@@ -8,13 +8,20 @@ NetSuite SuiteCloud CLI, so SDF commands run without a browser login.
 
 Both take the same commands and options.
 
-New to this? Follow the [step-by-step guide](GUIDE.md).
+New to this? Follow the [step-by-step guide](GUIDE.md). Using an AI agent? Point it at [AGENTS.md](AGENTS.md).
+
+This is an independent, community helper. It is not made or supported by Oracle or NetSuite.
+It has automated tests against a stand-in CLI, but has not yet been verified against a real NetSuite account.
+Try it on a sandbox first.
 
 ## Before you start
 
 1. Install Node.js 24 LTS, JDK 17 or 21, and the CLI:
-   `npm install -g @oracle/suitecloud-cli`. The installer asks you to accept Oracle's license.
-2. Windows also needs `openssl`. The one bundled with Git for Windows is found automatically.
+   `npm install -g --allow-scripts=@oracle/suitecloud-cli @oracle/suitecloud-cli`.
+   Installing it accepts the [Oracle Free Use Terms](https://www.oracle.com/downloads/licenses/oracle-free-license.html).
+   See the [installation prerequisites](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1558708810.html).
+2. `openssl` is needed to make keys. On macOS use OpenSSL 3 from Homebrew. On Windows,
+   the one bundled with Git for Windows is found automatically.
 3. In NetSuite, the account needs OAuth 2.0 enabled, and you need an administrator
    or a role with the *OAuth 2.0 Authorized Applications Management* permission.
 
@@ -63,8 +70,16 @@ Certificates last two years at most. Run `keygen` with a new `--name`, upload th
 new `public.pem`, run `setup` again, then revoke the old certificate in NetSuite.
 A sandbox refresh clears the NetSuite mapping, so create it again afterwards.
 
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+
 ## References
 
 - [account:setup:ci](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_81134826821.html)
 - [Machine-to-machine authentication](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/subsect_28104403712.html)
 - [Certificate conditions](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/subsect_162755332391.html)
+
+## License
+
+[MIT](LICENSE)
